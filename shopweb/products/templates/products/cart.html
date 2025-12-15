@@ -1,0 +1,196 @@
+<!-- ================================ -->
+<!-- products/templates/products/cart.html -->
+<!-- ================================ -->
+{% extends 'products/base.html' %}
+
+{% block extra_css %}
+<style>
+    .cart-container {
+        max-width: 1200px;
+        margin: 30px auto;
+        background: white;
+        padding: 40px;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    .cart-title {
+        color: #2c3e50;
+        margin-bottom: 30px;
+        text-align: center;
+        font-size: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+    }
+    .cart-empty {
+        text-align: center;
+        padding: 80px 20px;
+        color: #7f8c8d;
+    }
+    .cart-empty-icon {
+        font-size: 100px;
+        margin-bottom: 20px;
+    }
+    .cart-item {
+        display: grid;
+        grid-template-columns: 150px 1fr auto;
+        gap: 25px;
+        padding: 25px;
+        border: 2px solid #e0e0e0;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        align-items: center;
+        transition: all 0.3s;
+    }
+    .cart-item:hover {
+        border-color: #3498db;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .cart-item img {
+        width: 150px;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 10px;
+    }
+    .cart-item-info h3 {
+        color: #2c3e50;
+        margin-bottom: 15px;
+        cursor: pointer;
+        transition: color 0.3s;
+    }
+    .cart-item-info h3:hover {
+        color: #3498db;
+    }
+    .cart-item-info .price {
+        font-size: 24px;
+        color: #e74c3c;
+        font-weight: bold;
+        margin-bottom: 8px;
+    }
+    .cart-item-info .detail {
+        color: #7f8c8d;
+        margin-bottom: 5px;
+    }
+    .cart-item-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .btn {
+        padding: 12px 25px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        text-decoration: none;
+        text-align: center;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    .btn-info {
+        background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        color: white;
+    }
+    .btn-info:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(52, 152, 219, 0.4);
+    }
+    .btn-danger {
+        background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        color: white;
+    }
+    .btn-danger:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(231, 76, 60, 0.4);
+    }
+    .btn-secondary {
+        background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+        color: white;
+        padding: 15px 30px;
+        font-size: 16px;
+    }
+    .btn-secondary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(149, 165, 166, 0.4);
+    }
+    .cart-summary {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        padding: 30px;
+        border-radius: 12px;
+        text-align: right;
+        margin-top: 30px;
+    }
+    .cart-summary h2 {
+        color: #2c3e50;
+        margin-bottom: 20px;
+        font-size: 24px;
+    }
+    .total-price {
+        font-size: 36px;
+        color: #e74c3c;
+        font-weight: bold;
+    }
+    .back-button {
+        margin-top: 25px;
+        text-align: center;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="cart-container">
+    <h1 class="cart-title">🛒 Giỏ hàng của bạn</h1>
+    
+    {% if cart_items %}
+        {% for item in cart_items %}
+        <div class="cart-item">
+            {% if item.product.images.first %}
+            <img src="{{ item.product.images.first.image.url }}" alt="{{ item.product.name }}">
+            {% else %}
+            <img src="https://via.placeholder.com/150?text=No+Image" alt="{{ item.product.name }}">
+            {% endif %}
+            
+            <div class="cart-item-info">
+                <h3 onclick="window.location.href='{% url 'product_detail' item.product.pk %}'">
+                    {{ item.product.name }}
+                </h3>
+                <div class="price">💰 {{ item.product.price|floatformat:0 }}đ</div>
+                <div class="detail">📦 Số lượng: {{ item.quantity }}</div>
+                <div class="detail">💵 Tổng: {{ item.get_total|floatformat:0 }}đ</div>
+            </div>
+            
+            <div class="cart-item-actions">
+                <a href="{% url 'product_detail' item.product.pk %}" class="btn btn-info">
+                    👁️ Xem chi tiết
+                </a>
+                <form method="post" action="{% url 'remove_from_cart' item.pk %}" style="margin: 0;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger" onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này?')">
+                        🗑️ Xóa
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+        
+        <div class="cart-summary">
+            <h2>📊 Tổng cộng</h2>
+            <div class="total-price">{{ total|floatformat:0 }}đ</div>
+        </div>
+    {% else %}
+        <div class="cart-empty">
+            <div class="cart-empty-icon">🛒</div>
+            <h2>Giỏ hàng trống</h2>
+            <p style="font-size: 18px; margin-top: 15px;">Bạn chưa có sản phẩm nào trong giỏ hàng.</p>
+        </div>
+    {% endif %}
+    
+    <div class="back-button">
+        <a href="{% url 'index' %}" class="btn btn-secondary">
+            ← Tiếp tục mua sắm
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+

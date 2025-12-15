@@ -1,0 +1,173 @@
+<!-- ================================ -->
+<!-- products/templates/products/checkout.html -->
+<!-- ================================ -->
+{% extends 'products/base.html' %}
+
+{% block extra_css %}
+<style>
+    .checkout-container {
+        max-width: 700px;
+        margin: 30px auto;
+        background: white;
+        padding: 40px;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    .checkout-title {
+        color: #2c3e50;
+        margin-bottom: 30px;
+        text-align: center;
+        font-size: 32px;
+    }
+    .product-summary {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        padding: 25px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+    }
+    .product-summary h3 {
+        color: #2c3e50;
+        margin-bottom: 15px;
+        font-size: 20px;
+    }
+    .product-summary .price {
+        font-size: 28px;
+        color: #e74c3c;
+        font-weight: bold;
+    }
+    .qr-section {
+        text-align: center;
+        margin-bottom: 30px;
+        padding: 25px;
+        background: #f8f9fa;
+        border-radius: 12px;
+    }
+    .qr-section h3 {
+        color: #2c3e50;
+        margin-bottom: 20px;
+        font-size: 20px;
+    }
+    .qr-section img {
+        max-width: 350px;
+        width: 100%;
+        border: 3px solid #3498db;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .bank-info {
+        background: linear-gradient(135deg, #e8f4f8 0%, #d4e9f7 100%);
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 25px;
+        text-align: left;
+    }
+    .bank-info p {
+        margin: 10px 0;
+        color: #2c3e50;
+        font-size: 15px;
+    }
+    .bank-info strong {
+        color: #2980b9;
+    }
+    .payment-form {
+        margin-top: 25px;
+    }
+    .form-group {
+        margin-bottom: 25px;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #555;
+        font-weight: bold;
+        font-size: 15px;
+    }
+    .form-group input {
+        width: 100%;
+        padding: 14px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-size: 15px;
+        transition: all 0.3s;
+    }
+    .form-group input:focus {
+        outline: none;
+        border-color: #3498db;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    }
+    .btn {
+        width: 100%;
+        padding: 16px;
+        border: none;
+        border-radius: 10px;
+        font-size: 17px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-bottom: 12px;
+    }
+    .btn-success {
+        background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+    }
+    .btn-success:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
+    }
+    .btn-secondary {
+        background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+        color: white;
+        text-decoration: none;
+        display: block;
+        text-align: center;
+    }
+    .btn-secondary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(149, 165, 166, 0.4);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="checkout-container">
+    <h1 class="checkout-title">💳 Thanh toán</h1>
+    
+    <div class="product-summary">
+        <h3>📦 Sản phẩm</h3>
+        <p style="font-size: 18px; margin-bottom: 10px;">{{ product.name }}</p>
+        <p class="price">{{ product.price|floatformat:0 }}đ</p>
+    </div>
+    
+    {% if payment_qr %}
+    <div class="qr-section">
+        <h3>📱 Quét mã QR để thanh toán</h3>
+        <img src="{{ payment_qr.qr_image.url }}" alt="QR Code">
+        <div class="bank-info">
+            <p><strong>🏦 Ngân hàng:</strong> {{ payment_qr.bank_name }}</p>
+            <p><strong>💳 Số tài khoản:</strong> {{ payment_qr.account_number }}</p>
+            <p><strong>👤 Chủ tài khoản:</strong> {{ payment_qr.account_name }}</p>
+            <p><strong>💰 Số tiền:</strong> {{ product.price|floatformat:0 }}đ</p>
+        </div>
+    </div>
+    {% endif %}
+    
+    <form method="post" class="payment-form" onsubmit="return confirmPayment(event)">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="password">🔐 Nhập mật khẩu để xác nhận thanh toán:</label>
+            <input type="password" id="password" name="password" required placeholder="Mật khẩu của bạn">
+        </div>
+        <button type="submit" class="btn btn-success">✅ Xác nhận thanh toán</button>
+    </form>
+    
+    <a href="{% url 'product_detail' product.pk %}" class="btn btn-secondary">← Quay lại</a>
+</div>
+
+<script>
+    function confirmPayment(event) {
+        return confirm('⚠️ Xác nhận bạn đã chuyển khoản và muốn hoàn tất thanh toán?');
+    }
+</script>
+{% endblock %}

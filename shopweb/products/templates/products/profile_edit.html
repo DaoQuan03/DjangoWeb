@@ -1,0 +1,289 @@
+<!-- products/templates/products/profile_edit.html -->
+{% extends 'products/base.html' %}
+
+{% block extra_css %}
+<style>
+    .profile-container {
+        max-width: 700px;
+        margin: 30px auto;
+        background: white;
+        padding: 40px;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    
+    .profile-title {
+        color: #2c3e50;
+        margin-bottom: 30px;
+        text-align: center;
+        font-size: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+    }
+    
+    .profile-header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding: 30px;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        border-radius: 12px;
+    }
+    
+    .avatar-container {
+        position: relative;
+        display: inline-block;
+    }
+    
+    .avatar-display {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin: 0 auto 20px;
+        display: block;
+        border: 5px solid white;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    
+    .current-info {
+        background: #f8f9fa;
+        padding: 25px;
+        border-radius: 12px;
+        margin-bottom: 35px;
+    }
+    
+    .current-info h3 {
+        color: #2c3e50;
+        margin-bottom: 20px;
+        font-size: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .info-item {
+        display: flex;
+        align-items: center;
+        padding: 15px;
+        margin-bottom: 10px;
+        background: white;
+        border-radius: 8px;
+        transition: all 0.3s;
+    }
+    
+    .info-item:hover {
+        transform: translateX(5px);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .info-item:last-child {
+        margin-bottom: 0;
+    }
+    
+    .info-label {
+        font-weight: bold;
+        color: #555;
+        margin-right: 15px;
+        min-width: 120px;
+    }
+    
+    .info-value {
+        color: #333;
+    }
+    
+    .edit-form h3 {
+        color: #2c3e50;
+        margin-bottom: 25px;
+        font-size: 22px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .form-group {
+        margin-bottom: 25px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #555;
+        font-weight: bold;
+        font-size: 15px;
+    }
+    
+    .form-group input {
+        width: 100%;
+        padding: 14px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-size: 15px;
+        transition: all 0.3s;
+    }
+    
+    .form-group input:focus {
+        outline: none;
+        border-color: #3498db;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    }
+    
+    .form-group input[type="file"] {
+        padding: 10px;
+        cursor: pointer;
+    }
+    
+    .password-notice {
+        background: linear-gradient(135deg, #fff3cd 0%, #ffe8a1 100%);
+        color: #856404;
+        padding: 18px;
+        border-radius: 10px;
+        margin-bottom: 25px;
+        border-left: 4px solid #ffc107;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    
+    .btn {
+        width: 100%;
+        padding: 16px;
+        border: none;
+        border-radius: 10px;
+        font-size: 17px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-bottom: 12px;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+    }
+    
+    .btn-secondary {
+        background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+        color: white;
+        text-decoration: none;
+        display: block;
+        text-align: center;
+    }
+    
+    .btn-secondary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(149, 165, 166, 0.4);
+    }
+    
+    .file-info {
+        font-size: 13px;
+        color: #999;
+        margin-top: 5px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <h1 class="profile-title">👤 Thông tin cá nhân</h1>
+    
+    <div class="profile-header">
+        <div class="avatar-container">
+            {% if profile.avatar %}
+            <img src="{{ profile.avatar.url }}" alt="Avatar" class="avatar-display" id="avatarPreview">
+            {% else %}
+            <img src="https://ui-avatars.com/api/?name={{ user.username }}&size=150&background=3498db&color=fff&bold=true" alt="Avatar" class="avatar-display" id="avatarPreview">
+            {% endif %}
+        </div>
+        <div style="font-size: 24px; font-weight: bold; color: #2c3e50;">
+            {{ user.username }}
+        </div>
+    </div>
+    
+    <div class="current-info">
+        <h3>📋 Thông tin hiện tại</h3>
+        <div class="info-item">
+            <span class="info-label">👤 Tên đăng nhập:</span>
+            <span class="info-value">{{ user.username }}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">📧 Email:</span>
+            <span class="info-value">{{ user.email }}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">📅 Ngày tham gia:</span>
+            <span class="info-value">{{ user.date_joined|date:"d/m/Y" }}</span>
+        </div>
+    </div>
+    
+    <form method="post" enctype="multipart/form-data" class="edit-form">
+        {% csrf_token %}
+        <h3>✏️ Chỉnh sửa thông tin</h3>
+        
+        <div class="password-notice">
+            <span style="font-size: 24px;">⚠️</span>
+            <span>Bạn cần nhập mật khẩu để xác nhận thay đổi thông tin</span>
+        </div>
+        
+        <div class="form-group">
+            <label for="username">👤 Tên người dùng mới:</label>
+            <input type="text" id="username" name="username" value="{{ user.username }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="email">📧 Email mới:</label>
+            <input type="email" id="email" name="email" value="{{ user.email }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="avatar">🖼️ Ảnh đại diện mới (tùy chọn):</label>
+            <input type="file" id="avatar" name="avatar" accept="image/*">
+            <div class="file-info">Định dạng: JPG, PNG, GIF. Kích thước tối đa: 5MB</div>
+        </div>
+        
+        <div class="form-group">
+            <label for="password">🔐 Nhập mật khẩu để xác nhận:</label>
+            <input type="password" id="password" name="password" required placeholder="Mật khẩu của bạn">
+        </div>
+        
+        <button type="submit" class="btn btn-primary">💾 Lưu thay đổi</button>
+    </form>
+    
+    <a href="{% url 'index' %}" class="btn btn-secondary">← Quay lại trang chủ</a>
+</div>
+
+<script>
+    // Hiển thị preview ảnh khi chọn file
+    document.getElementById('avatar').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            // Kiểm tra loại file
+            if (!file.type.startsWith('image/')) {
+                alert('Vui lòng chọn file ảnh!');
+                this.value = '';
+                return;
+            }
+            
+            // Kiểm tra kích thước file (5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('Kích thước ảnh không được vượt quá 5MB!');
+                this.value = '';
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('avatarPreview').src = e.target.result;
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+</script>
+{% endblock %}
